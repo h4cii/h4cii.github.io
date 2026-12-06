@@ -1,0 +1,83 @@
+---
+import { topics, examine, curve } from '../scripts/personal-attention-data';
+const initial = examine(1).maps[2]!;
+const id = ['blue','rose','mint','purple'];
+const colors = ['#3e79ff','#f27887','#1ab88c','#8755ef'];
+const yInputs = topics.map((_,i)=>110+i*34);
+const yLanes = topics.map((_,i)=>101+i*73);
+const yRows = topics.map((_,i)=>271+i*24);
+const xCols = topics.map((_,i)=>603+i*25);
+const yKeys = topics.map((_,i)=>141+i*17);
+const yValues = topics.map((_,i)=>449+i*17);
+const ribbon = (x1:number,y1:number,x2:number,y2:number,r1:number,r2:number) =>
+  curve(x1,y1-r1,x2,y2-r2)+' L'+x2+' '+(y2+r2)+' '+curve(x2,y2+r2,x1,y1+r1).replace(/^M[\d.]+ [\d.]+ /,'')+' Z';
+---
+<svg id="canvas" viewBox="0 0 1360 624" aria-label="Interactive Transformer block showing how my robotics interests connect" role="group">
+  <defs>
+    {colors.map((color,i)=><linearGradient id={'r-'+id[i]}><stop stop-color={color} stop-opacity=".19"/><stop offset=".57" stop-color={color} stop-opacity=".30"/><stop offset="1" stop-color={color} stop-opacity=".095"/></linearGradient>)}
+    <linearGradient id="out-glow"><stop stop-color="#a1b7ff" stop-opacity=".59"/><stop offset="1" stop-color="#e6e9ff" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="matrix-context" x1="0" x2="1"><stop stop-color="#9b6df0" stop-opacity=".13"/><stop offset="1" stop-color="#8166ef" stop-opacity=".25"/></linearGradient>
+    <filter id="sheet-shadow" x="-15%" y="-12%" width="130%" height="132%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#5a5680" flood-opacity=".12"/></filter>
+  </defs>
+  <g aria-hidden="true">
+    <text class="flow-col" x="20" y="45">Interest tokens</text>
+    <text class="flow-col" x="257" y="26">Transformer block</text>
+    <text class="flow-col" x="293" y="49">Multi-head self-attention</text>
+    <text class="flow-col" x="932" y="47">Feedforward</text>
+    <text class="flow-col" x="1162" y="47">Block output</text>
+    <path class="hairline" d="M166 91 V81 Q166 59 199 59 H219"/>
+    <text class="edge-label" x="211" y="55">Residual</text>
+    {[8,7,6,5,4,3,2,1,0].map(i=><rect x={400+i*7} y={77+i*8} width="437" height="490" rx="2" fill="#fff" stroke="#f0eef5" filter="url(#sheet-shadow)" opacity={1-i*.067}/>)}
+    <path class="hairline" d="M936 119 V92 Q936 76 962 76 H986 M996 76 H1030 Q1054 76 1054 97 V119"/>
+    <text class="edge-label" x="974" y="69">Residual</text>
+    <text class="signal-label label-k" x="529" y="131">Key</text>
+    <text class="signal-label label-q" x="523" y="246">Query</text>
+    <text class="signal-label label-v" x="505" y="436">Value</text>
+    <text class="signal-label label-o" x="822" y="262">Out</text>
+    <path d={ribbon(730,329,837,340,52,23)} fill="url(#matrix-context)" />
+    <path d={ribbon(552,491,837,350,46,16)} fill="url(#r-mint)" />
+    {topics.map((topic,i)=>{
+      const input = yInputs[i]!, lane = yLanes[i]!, row = yRows[i]!, key = yKeys[i]!, value = yValues[i]!, col = xCols[i]!;
+      const out = 112+i*32;
+      const q = curve(270,lane+9,544,row)+ ' L574 '+row;
+      const k = curve(270,lane+31,544,key)+ ' L'+(col-20)+' '+key+' Q'+col+' '+key+' '+col+' '+(key+23)+' V258';
+      const v = curve(270,lane+53,544,value);
+      return <g>
+        <path d={ribbon(149,input,270,lane+31,13,31)} fill="url(#r-blue)" pointer-events="none"/>
+        <path class="thread ribbon" data-row={i} d={ribbon(270,lane+9,544,row,10,1.3)} fill="url(#r-blue)"/>
+        <path class="thread ribbon" data-key={i} d={ribbon(270,lane+31,544,key,10,1.3)} fill="url(#r-rose)"/>
+        <path class="thread ribbon" data-key={i} d={ribbon(270,lane+53,544,value,10,1.3)} fill="url(#r-mint)"/>
+        <path class="thread wire qwire" pathLength="100" data-row={i} d={q}/>
+        <path class="thread wire kwire" pathLength="100" data-key={i} d={k}/>
+        <path class="thread wire vwire" pathLength="100" data-key={i} d={v+' L560 '+value}/>
+        <path class="thread wire owire" pathLength="100" data-out={i} d={curve(837,row+28,948,out)}/>
+        <path class="thread ribbon" data-out={i} d={ribbon(949,out,1156,out+15,12,6)} fill="url(#out-glow)"/>
+        <path class="thread wire owire" pathLength="100" data-out={i} d={curve(982,out,1145,out+15)}/>
+        {[0,1,2].map(j=><g>
+          <rect x="250" y={lane+j*22} width="20" height="19" rx="1.4" fill={colors[j]} opacity=".2"/>
+          <text class={'micro-signal t'+j} x="260" y={lane+j*22+13} text-anchor="middle">{['Q','K','V'][j]}</text>
+        </g>)}
+        <text class="trace-label" x="519" y={key+4} text-anchor="end">{topic.name}</text>
+        <text class="trace-label" x="525" y={row+4} text-anchor="end">{topic.name}</text>
+        <text class="trace-label" x="526" y={value+4} text-anchor="end">{topic.name}</text>
+        <rect x="949" y={out-12} width="16" height="24" fill="#d7cffb"/>
+        <rect x="966" y={out-12} width="18" height="24" fill="#e8e4fb"/>
+        <circle cx="975" cy={out} r="3" fill="#baaee9"/>
+        <text class="output-label" x="1165" y={out+19}>{topic.name}</text>
+        <rect class="right-bar" x="1260" y={out+12} width="0" height="5" rx="2.5" data-bar={i}/>
+      </g>;
+    })}
+    <text class="edge-label" x="630" y="413">Attention matrix</text>
+    <text class="edge-label" x="1164" y="326">Illustrative activations</text>
+  </g>
+  {topics.map((t,i)=><g class="token" data-token={i} role="button" tabindex="0" aria-pressed={i===3} aria-label={'Select '+t.name} transform={'translate(15 '+yInputs[i]+')'}>
+    <rect x="0" y="-16" width="134" height="32" rx="4"/><text x="102" text-anchor="end" y="5">{t.name}</text>
+    <rect x="113" y="-12" width="21" height="24" class="token-port"/><circle cx="124" cy="0" r="3"/>
+  </g>)}
+  {topics.map((row,r)=>topics.map((col,c)=>{
+    const v=initial.weights[r]![c]!;
+    return <g class="cell" data-r={r} data-c={c} role="button" tabindex={r===3&&c===0?0:-1} aria-label={row.name+' to '+col.name} transform={'translate('+xCols[c]+' '+yRows[r]+')'}>
+      <circle r="12.5" class="cell-ring"/><circle r={4+v*23} class="dot" style={'opacity:'+(.22+v*1.7)}/>
+    </g>;
+  }))}
+</svg>
